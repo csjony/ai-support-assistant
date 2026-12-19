@@ -1,0 +1,28 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fafafa;
+  --fg: #1a1a1a;
+  --muted: #666;
+  --user: #2457d6;
+  --bot: #ececec;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141414; --fg: #eee; --muted: #aaa; --user: #3b6fe8; --bot: #262626; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; min-height: 100vh; gap: 16px; }
+header h1 { margin: 0 0 4px; font-size: 1.4rem; }
+header p { margin: 0; color: var(--muted); }
+.chat { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.bubble { padding: 10px 14px; border-radius: 14px; max-width: 85%; white-space: pre-wrap; line-height: 1.45; }
+.bubble.user { align-self: flex-end; background: var(--user); color: #fff; }
+.bubble.assistant { align-self: flex-start; background: var(--bot); }
+.suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
+.suggestions button { border: 1px solid var(--muted); background: transparent; color: var(--fg); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+form { display: flex; gap: 8px; position: sticky; bottom: 0; background: var(--bg); padding: 8px 0; }
+input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--muted); background: transparent; color: var(--fg); font-size: 1rem; }
+form button { padding: 10px 16px; border-radius: 10px; border: 0; background: var(--user); color: #fff; font-size: 1rem; cursor: pointer; }
+form button:disabled { opacity: 0.5; cursor: default; }
+.error { color: #d33; margin: 0; }
