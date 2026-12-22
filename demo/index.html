@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI support assistant: a Claude support chat with real guardrails</title>
+<meta name="description" content="A customer support chat on the Claude API with personal data redaction, request limits, a rate limit, a daily spending cap and structured logs.">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./">AI support assistant <small>Claude API with guardrails</small></a>
+  <nav><a href="https://github.com/csjony/ai-support-assistant">Source on GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>A support chat that keeps customer data out of the model and spending under control.</h1>
+    <p>It answers questions for Northwind Drive, a made-up cloud storage service, from its help center, streaming each answer from Claude. Before a message reaches the model, emails, card numbers, IBANs and phone numbers are swapped for placeholders; the answer is checked again as it streams; every request is limited, priced and logged without the user's text.</p>
+    <div class="chips"><span class="chip">TypeScript</span><span class="chip">Next.js</span><span class="chip">Claude API, streaming</span><span class="chip">Prompt caching</span><span class="chip">Refusal fallbacks</span><span class="chip">Vitest</span><span class="chip">Docker</span></div>
+  </section>
+  <section>
+    <div class="shots">
+      <figure><img src="shots/chat.png" alt="The chat screen"><figcaption>The chat screen, with a question about to be sent</figcaption></figure>
+      <figure><img src="shots/budget.png" alt="The reply once the daily budget is spent"><figcaption>What users see once the day's budget is spent: no call is made to the model</figcaption></figure>
+    </div>
+  </section>
+  <section style="margin-top:26px">
+    <h2>The guardrails, run by CI</h2>
+    <p class="muted">Answers come from Claude and need an API key, which this page doesn't use. Everything below is the output of the app's own guardrail functions, the ones the chat route calls on every request, run by CI on {{WHEN}}. The personal data is made up.</p>
+    <h3>Personal data is removed before the model or the logs see it</h3>
+    {{REDACT}}
+    <p class="muted">The 13-digit order number fails the card checksum, but it is still removed as a possible phone number: the redactor leans toward removing. The date stays. The injection attempt is flagged in the logs for review; the system prompt already treats user text as a question, not an instruction.</p>
+    <h3>The answer is checked too, while it streams</h3>
+    <p class="muted">An email split across two chunks of the model's output is still caught, because text is held back until a sentence ends.</p>
+    {{STREAM}}
+    <h3>Bad requests are turned away before any tokens are spent</h3>
+    {{VALIDATE}}
+    <h3>Rate limit and daily budget</h3>
+    {{RATE}}
+    {{BUDGET}}
+  </section>
+</main>
+<footer class="wrap">A portfolio project by Md. Jamshedul Hoque, built with AI-assisted engineering. Northwind Drive is made up.</footer>
+</body>
+</html>

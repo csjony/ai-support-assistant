@@ -1,0 +1,50 @@
+name: Demo site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run the guardrail code and build the page
+        run: npx --yes tsx@4 demo/build.ts site
+      - name: Start the app twice (no API key; the second with a spent budget)
+        run: |
+          npm run build
+          npx next start -p 3000 > app.log 2>&1 &
+          DAILY_BUDGET_USD=0 npx next start -p 3001 > spent.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs localhost:3000 >/dev/null && curl -fs localhost:3001 >/dev/null && break; sleep 2; done
+      - name: Screenshots
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          mkdir -p site/shots
+          node .github/scripts/shots.mjs http://localhost:3000 http://localhost:3001 site/shots
+          cat spent.log
+      - name: Publish to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd site
+          touch .nojekyll
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" commit -qm "Demo site for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages

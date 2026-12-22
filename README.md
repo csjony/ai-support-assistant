@@ -6,10 +6,12 @@ It answers questions for **Northwind Drive**, a fictional cloud storage service,
 
 > Portfolio project, built with AI-assisted engineering.
 
+**[See the guardrails run](https://csjony.github.io/ai-support-assistant/)**: CI runs the app's redaction, validation, rate limit and budget code on made-up messages and publishes the output, with screenshots of the chat. Live answers need an Anthropic API key, so the page doesn't call the model.
+
 ## What it shows
 
 - **Streaming answers** from Claude (`claude-opus-5-5`) through the official TypeScript SDK, streamed to the browser as they're written.
-- **Grounded answers.** The system prompt holds the help center and tells the model to say "I don't know" rather than guess. It's cached with prompt caching, so repeat requests pay a tenth of the input price for it.
+- **Grounded answers.** The system prompt holds the help center and tells the model to say "I don't know" rather than guess. It's marked for prompt caching, so once the help center grows past the minimum cacheable size, repeat requests read it at 5% of the input price.
 - **Personal data never reaches the model or the logs.** Emails, card numbers (Luhn-checked), IBANs and phone numbers in user messages are replaced with placeholders like `[email]` before the request is sent. The model's own output is redacted too, while it streams, without splitting a match across chunks.
 - **Prompt injection is handled in layers.** User text is framed as questions, not instructions, in the system prompt; phrases that look like injection attempts are flagged in the logs for review.
 - **Refusals.** If a safety classifier declines, server-side fallbacks retry on another model in the same call; if the answer is still a refusal, the user gets a fixed, polite reply.
