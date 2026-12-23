@@ -1,12 +1,45 @@
+<div align="center">
+
 # AI support assistant
 
-A customer support chat built on the Claude API, with the guardrails a real product needs: personal data redaction, scope limits, rate limiting, a daily spending cap and structured logs.
+**A customer support chat on the Claude API with the guardrails a real product needs: PII redaction, injection checks, rate limits, a daily spending cap and structured logs.**
 
-It answers questions for **Northwind Drive**, a fictional cloud storage service, using only a small help center that ships with the app.
+<p><a href="https://csjony.github.io/ai-support-assistant/"><img alt="Try the guardrails" src="https://img.shields.io/badge/Try%20the%20guardrails-in%20your%20browser-1e293b?style=for-the-badge"></a></p>
 
-> Portfolio project, built with AI-assisted engineering.
+<p><a href="https://github.com/csjony/ai-support-assistant/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/csjony/ai-support-assistant/actions/workflows/ci.yml/badge.svg"></a>
+<a href="https://github.com/csjony/ai-support-assistant/actions/workflows/pages.yml"><img alt="Demo site build" src="https://github.com/csjony/ai-support-assistant/actions/workflows/pages.yml/badge.svg"></a><br>
+<img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
+<img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white">
+<img alt="Claude API" src="https://img.shields.io/badge/Claude%20API-D97757?style=flat-square&logo=anthropic&logoColor=white">
+<img alt="Vitest" src="https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white">
+<img alt="license MIT" src="https://img.shields.io/badge/license%20MIT-64748b?style=flat-square"></p>
 
-**[Try the guardrails](https://csjony.github.io/ai-support-assistant/)**: the demo page bundles the app's own guardrail code (`lib/guardrails.ts`, `lib/budget.ts` and the request builder in `lib/assistant.ts`) for the browser. Type a message and see what Claude would receive after redaction, whether it's flagged as an injection attempt, the exact API request and the log line; stream a reply through the output redactor; hit the rate limit; and price a reply against the daily budget. CI checks the page in a real browser before publishing it, with screenshots of the chat. Live answers need an Anthropic API key, so the page doesn't call the model.
+</div>
+
+> Portfolio project, built with AI-assisted engineering. I designed it, reviewed every file and can walk through any part of it.
+
+![AI support assistant walkthrough: redaction, streaming through the output redactor, rate limits and the daily budget](docs/walkthrough.gif)
+
+It answers questions for **Northwind Drive**, a fictional cloud storage service, using only a small help center that ships with the app. The demo page bundles the app's own guardrail code for the browser, so you can try every guardrail without an API key; CI checks it in a real browser before publishing.
+
+## For reviewers
+
+**What it shows, in 30 seconds**
+
+- LLM product engineering beyond the happy path: personal data is redacted before the model sees it and again in the streamed reply, split across chunks.
+- Prompt-injection screening and scope limits, with a fixed system prompt that's cached across requests.
+- Cost control: per-user rate limits and a daily budget priced from token usage, including prompt-cache reads.
+- Structured JSON logs without personal data, and unit tests for every guardrail.
+
+**Code worth reading**
+
+| File | Why |
+| --- | --- |
+| [`lib/guardrails.ts`](lib/guardrails.ts#L50) | PII redaction, injection checks, input limits and the streaming redactor |
+| [`lib/budget.ts`](lib/budget.ts) | Token pricing, the daily budget and the rate limiter |
+| [`lib/assistant.ts`](lib/assistant.ts) | The system prompt and the exact request sent to Claude |
+| [`app/api/chat/route.ts`](app/api/chat/route.ts) | The streaming chat endpoint that applies all of it |
+| [`test/guardrails.test.ts`](test/guardrails.test.ts) | Tests, including PII split across stream chunks |
 
 ## What it shows
 
