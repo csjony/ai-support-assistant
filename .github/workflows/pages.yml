@@ -24,8 +24,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Run the guardrail code and build the page
-        run: npx --yes tsx@4 demo/build.ts site
+      - name: Bundle the guardrail code and build the page
+        run: |
+          npm i --no-save esbuild@0.28
+          npx --yes tsx@4 demo/build.ts site
       - name: Start the app twice (no API key; the second with a spent budget)
         run: |
           npm run build
@@ -37,7 +39,9 @@ jobs:
           npm i --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
           mkdir -p site/shots
-          node .github/scripts/shots.mjs http://localhost:3000 http://localhost:3001 site/shots
+          (cd site && python3 -m http.server 8080 > /dev/null 2>&1 &)
+          sleep 1
+          node .github/scripts/shots.mjs http://localhost:3000 http://localhost:3001 site/shots http://localhost:8080/
           cat spent.log
       - name: Publish to GitHub Pages
         if: github.ref == 'refs/heads/main'

@@ -6,7 +6,7 @@ import { KNOWLEDGE_BASE } from "./knowledge-base";
 
 export const MODEL = "claude-opus-5-5";
 
-const SYSTEM_PROMPT = `You are the support assistant for Northwind Drive, a cloud storage service.
+export const SYSTEM_PROMPT = `You are the support assistant for Northwind Drive, a cloud storage service.
 
 Answer only from the help center below. If the answer isn't there, say you don't know and suggest contacting a person (support@northwind.example or the in-app chat). Don't guess prices, dates or features.
 
@@ -34,6 +34,23 @@ export interface ChatResult {
   outputRedactions: Record<string, number>;
 }
 
+/** The request sent for a conversation whose messages are already redacted. */
+export function buildRequest(turns: ChatTurn[]) {
+  return {
+    model: MODEL,
+    // Support answers are short; a firm cap also bounds the cost of one reply.
+    max_tokens: 4096,
+    // Chat answers from a fixed help center don't need deep reasoning.
+    output_config: { effort: "low" as const },
+    // If a safety classifier declines, the API retries on another model in the same call.
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default" as const,
+    // The system prompt never changes, so it's cached across requests.
+    system: [{ type: "text" as const, text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" as const } }],
+    messages: turns.map((t) => ({ role: t.role, content: t.content })),
+  };
+}
+
 /**
  * Streams one answer. Text reaches onText only after output redaction.
  * The client is passed in, so tests can use a fake one.
@@ -43,19 +60,7 @@ export async function runChat(
   turns: ChatTurn[],
   onText: (chunk: string) => void,
 ): Promise<ChatResult> {
-  const stream = client.beta.messages.stream({
-    model: MODEL,
-    // Support answers are short; a firm cap also bounds the cost of one reply.
-    max_tokens: 4096,
-    // Chat answers from a fixed help center don't need deep reasoning.
-    output_config: { effort: "low" },
-    // If a safety classifier declines, the API retries on another model in the same call.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    // The system prompt never changes, so it's cached across requests.
-    system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-    messages: turns.map((t) => ({ role: t.role, content: t.content })),
-  });
+  const stream = client.beta.messages.stream(buildRequest(turns));
 
   const redactor = new StreamRedactor();
   let text = "";

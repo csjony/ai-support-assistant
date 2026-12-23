@@ -62,8 +62,47 @@ section { margin: 18px 0; }
 h2 { font-size: 18px; margin: 0 0 12px; }
 .bar { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); }
-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e3e6ee; border-radius: 12px; overflow: hidden; font-size: 14px; margin-bottom: 18px; }
-th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #eef0f5; vertical-align: top; }
-th { background: #f5f6fa; font-weight: 600; }
-.bad { color: #b42318; font-weight: 600; }
-.term { background: #0f1720; color: #d7e0ea; border-radius: 12px; padding: 14px 16px; overflow-x: auto; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }
+.term { background: #0a0f1c; color: #d7e0ea; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.term.small { max-height: 360px; overflow: auto; }
+code { font-family: var(--mono); font-size: 12.5px; }
+.small { font-size: 13px; }
+h3 { font-size: 14px; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
+textarea#msg { min-height: 120px; font-family: inherit; font-size: 14px; }
+.samples { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.samples button { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; }
+.checks p { margin: 6px 0; font-size: 13.5px; padding-left: 22px; position: relative; }
+.checks p::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+.checks .ok::before { content: "✓"; color: var(--ok); }
+.checks .bad { color: var(--err); font-weight: 500; } .checks .bad::before { content: "✗"; }
+.checks .warn { color: var(--warn); } .checks .warn::before { content: "!"; }
+.checks .muted::before { content: "·"; }
+.sent { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 14px; }
+.sent .you, .sent .claude { padding: 10px 12px; border-radius: 10px; word-break: break-word; }
+.sent .you { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.sent .claude { background: var(--panel); border: 1px solid var(--line); font-family: var(--mono); font-size: 13px; }
+.sent .arrow { text-align: center; color: var(--muted); font-size: 12px; margin: 6px 0; }
+mark { color: inherit; border-radius: 4px; padding: 0 2px; }
+mark.k-email, .ph.k-email, .kind.k-email { background: color-mix(in srgb, #6ea8ff 30%, transparent); }
+mark.k-card, .ph.k-card, .kind.k-card { background: color-mix(in srgb, #ff6b7a 30%, transparent); }
+mark.k-iban, .ph.k-iban, .kind.k-iban { background: color-mix(in srgb, #ffc65c 30%, transparent); }
+mark.k-phone, .ph.k-phone, .kind.k-phone { background: color-mix(in srgb, #4fd18b 30%, transparent); }
+.ph { border-radius: 4px; padding: 0 3px; font-family: var(--mono); font-size: 12.5px; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.kind { font-size: 12px; padding: 3px 9px; border-radius: 999px; }
+details.req { margin-top: 12px; }
+details.req summary { cursor: pointer; color: var(--accent); font-size: 14px; margin-bottom: 6px; }
+.streamrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 12px; }
+@media (max-width: 860px) { .streamrow { grid-template-columns: 1fr; } }
+.chunks { margin: 0; padding-left: 22px; font-size: 13px; }
+.chunks li { margin: 4px 0; }
+.screen { min-height: 110px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 14px; white-space: pre-wrap; }
+.rate { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.rate p { width: 100%; margin: 6px 0 0; }
+.hit { font: 600 12px var(--mono); padding: 4px 7px; border-radius: 6px; }
+.hit.ok { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+.hit.no { background: color-mix(in srgb, var(--err) 20%, transparent); color: var(--err); }
+.sliders label { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text); margin: 10px 0; }
+.sliders label b { float: right; font-weight: 600; color: var(--muted); }
+.sliders input { padding: 0; margin-top: 4px; accent-color: var(--accent); background: none; border: 0; }
+#limits .panel { margin: 0; }
+#cost { margin-top: 12px; }

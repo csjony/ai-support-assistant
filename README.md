@@ -6,7 +6,7 @@ It answers questions for **Northwind Drive**, a fictional cloud storage service,
 
 > Portfolio project, built with AI-assisted engineering.
 
-**[See the guardrails run](https://csjony.github.io/ai-support-assistant/)**: CI runs the app's redaction, validation, rate limit and budget code on made-up messages and publishes the output, with screenshots of the chat. Live answers need an Anthropic API key, so the page doesn't call the model.
+**[Try the guardrails](https://csjony.github.io/ai-support-assistant/)**: the demo page bundles the app's own guardrail code (`lib/guardrails.ts`, `lib/budget.ts` and the request builder in `lib/assistant.ts`) for the browser. Type a message and see what Claude would receive after redaction, whether it's flagged as an injection attempt, the exact API request and the log line; stream a reply through the output redactor; hit the rate limit; and price a reply against the daily budget. CI checks the page in a real browser before publishing it, with screenshots of the chat. Live answers need an Anthropic API key, so the page doesn't call the model.
 
 ## What it shows
 
