@@ -16,7 +16,7 @@
 
 </div>
 
-> Portfolio project, built with AI-assisted engineering. I designed it, reviewed every file and can walk through any part of it.
+> Portfolio project, built with AI-assisted engineering..
 
 ![AI support assistant walkthrough: redaction, streaming through the output redactor, rate limits and the daily budget](docs/walkthrough.gif)
 
