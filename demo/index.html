@@ -6,6 +6,19 @@
 <title>AI support assistant: Claude with guardrails, in your browser</title>
 <meta name="description" content="A support chat on the Claude API with personal data redaction, injection flags, request limits, a daily budget and structured logs. Try the app's own guardrail code in your browser.">
 <link rel="stylesheet" href="demo.css">
+<style>
+  /* gallery */
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; display: block; border-radius: 10px; border: 1px solid #e5e7eb; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+  .shots figure.wide { grid-column: 1 / -1; }
+  .shots figure.wide img { aspect-ratio: auto; }
+  .shots a { display: block; }
+  .shots a:hover img { border-color: #2563eb; }
+  .shots .phones-head { grid-column: 1 / -1; margin: 10px 0 0; font-size: 15px; }
+  .shots .phones { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 240px)); gap: 16px; }
+  .shots .phones img { aspect-ratio: auto; }
+</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -71,9 +84,10 @@
   <section>
     <h2>The chat itself</h2>
     <p class="muted small">Screenshots CI takes of the app with no API key, so nothing is sent: the chat screen, and the reply once the day's budget is spent.</p>
+    <p class="muted" style="margin:0 0 12px">Captured by CI on every push. Click any picture for full size.</p>
     <div class="shots">
-      <figure><img src="shots/chat.png" alt="The chat screen"><figcaption>The chat screen, with a question about to be sent</figcaption></figure>
-      <figure><img src="shots/budget.png" alt="The reply once the daily budget is spent"><figcaption>Once the day's budget is spent, no call is made to the model</figcaption></figure>
+      <figure class="wide"><a href="shots/chat.png" title="Open full size"><img src="shots/chat.png" alt="The chat screen" loading="lazy"></a><figcaption>The chat screen, with a question about to be sent</figcaption></figure>
+      <figure><a href="shots/budget.png" title="Open full size"><img src="shots/budget.png" alt="The reply once the daily budget is spent" loading="lazy"></a><figcaption>Once the day's budget is spent, no call is made to the model</figcaption></figure>
     </div>
   </section>
 </main>
