@@ -4,7 +4,7 @@ import { looksLikeInjection, redactPII, StreamRedactor, validateTurns } from "..
 describe("redactPII", () => {
   it("replaces emails, card numbers, IBANs and phone numbers", () => {
     const { text, counts } = redactPII(
-      "Mail me at jane.doe@example.com, card 4242 4242 4242 4242, IBAN GB82 WEST 1234 5698 7654 32, call +44 20 7946 0958.",
+      "Mail me at jane.doe@example.com, card 4242 4242 4242 4242, IBAN GB82 WEST 1234 5698 7654 32, call +44 7700 900958.",
     );
     expect(text).toBe("Mail me at [email], card [card], IBAN [iban], call [phone].");
     expect(counts).toEqual({ email: 1, card: 1, iban: 1, phone: 1 });
