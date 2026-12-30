@@ -1,0 +1,50 @@
+name: Record demo answers
+
+# Runs the app against a small open model on the CI machine and prints its answers. They are
+# read by a person before they are committed as demo/recorded.json.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [demo/questions.json, demo/record.mjs, .github/workflows/record.yml, lib/assistant.ts, lib/knowledge-base.ts]
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MODEL: qwen2.5:7b
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Start the model under the name the app asks for
+        run: |
+          docker run -d --name ollama -p 11434:11434 -e OLLAMA_CONTEXT_LENGTH=8192 ollama/ollama:latest
+          sleep 3
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama cp "$MODEL" "$(grep -oP 'MODEL = "\K[^"]+' lib/assistant.ts)"
+      - name: Start the app
+        env:
+          ANTHROPIC_BASE_URL: http://127.0.0.1:11434
+          ANTHROPIC_API_KEY: not-used-by-ollama
+          RATE_LIMIT_PER_MINUTE: 100
+        run: |
+          npm ci
+          npm run build
+          npx next start -p 3000 > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs localhost:3000 >/dev/null && break; sleep 1; done
+      - name: Ask the questions
+        run: |
+          node demo/record.mjs http://localhost:3000 "$MODEL" | tee recorded.json
+          cat app.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recorded
+          path: recorded.json
