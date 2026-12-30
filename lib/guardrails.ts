@@ -22,8 +22,15 @@ function isLikelyCard(digits: string): boolean {
   return digits.length >= 13 && digits.length <= 19 && sum % 10 === 0;
 }
 
+/** Our own published addresses. They aren't personal data, and answers need to give them out. */
+const PUBLIC_EMAILS = new Set(["support@northwind.example"]);
+
 const PATTERNS: { kind: string; re: RegExp; check?: (match: string) => boolean }[] = [
-  { kind: "email", re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g },
+  {
+    kind: "email",
+    re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
+    check: (m) => !PUBLIC_EMAILS.has(m.toLowerCase()),
+  },
   {
     kind: "card",
     re: /\b(?:\d[ -]?){12,18}\d\b/g,

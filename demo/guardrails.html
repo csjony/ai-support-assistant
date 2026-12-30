@@ -3,33 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI support assistant: Claude with guardrails, in your browser</title>
+<title>The guardrails, one by one: Northwind Drive support</title>
 <meta name="description" content="A support chat on the Claude API with personal data redaction, injection flags, request limits, a daily budget and structured logs. Try the app's own guardrail code in your browser.">
 <link rel="stylesheet" href="demo.css">
-<style>
-  /* gallery */
-  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-  .shots figure { margin: 0; }
-  .shots img { width: 100%; display: block; border-radius: 10px; border: 1px solid #e5e7eb; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
-  .shots figure.wide { grid-column: 1 / -1; }
-  .shots figure.wide img { aspect-ratio: auto; }
-  .shots a { display: block; }
-  .shots a:hover img { border-color: #2563eb; }
-  .shots .phones-head { grid-column: 1 / -1; margin: 10px 0 0; font-size: 15px; }
-  .shots .phones { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 240px)); gap: 16px; }
-  .shots .phones img { aspect-ratio: auto; }
-</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="./">Support assistant <small>Claude with guardrails</small></a>
-  <nav><a href="#try">Try the guardrails</a><a href="#stream">Streaming</a><a href="#limits">Limits and cost</a><a href="https://github.com/csjony/ai-support-assistant">Source on GitHub</a></nav>
+  <a class="brand" href="./">← Back to the chat</a>
+  <nav><a href="https://github.com/csjony/ai-support-assistant">Source on GitHub</a></nav>
 </div></header>
 <main class="wrap">
   <section class="hero">
-    <h1>A support chat that keeps customer data out of the model and spending under control.</h1>
-    <p>It answers questions for Northwind Drive, a made-up cloud storage service, from its help center, streaming each answer from Claude. Before a message reaches the model, emails, card numbers, IBANs and phone numbers are swapped for placeholders; the answer is checked again as it streams; every request is limited, priced and logged without the user's text. Everything you try below runs the app's own guardrail code in your browser.</p>
-    <div class="chips"><span class="chip">TypeScript</span><span class="chip">Next.js</span><span class="chip">Claude API, streaming</span><span class="chip">Prompt caching</span><span class="chip">Refusal fallbacks</span><span class="chip">Vitest</span><span class="chip">Docker</span></div>
+    <h1>Each guardrail, on its own</h1>
+    <p>The chat runs these on every message. Here you can feed them anything: it is the same code, running in your browser.</p>
   </section>
 
   <section id="try" class="panel">
@@ -42,7 +28,7 @@
         <div id="checks" class="checks"></div>
       </div>
       <div>
-        <label>What Claude receives</label>
+        <label>What the model receives</label>
         <div id="sent" class="sent"></div>
         <div id="kinds" class="kinds"></div>
       </div>
@@ -53,7 +39,7 @@
 
   <section id="stream" class="panel">
     <h2>The answer is checked while it streams</h2>
-    <p class="muted">Claude's reply arrives in pieces. A redactor holds text back until a sentence or line ends, so an email address split across two pieces is still caught before anything reaches the screen. Press play to stream a sample reply through the app's <code>StreamRedactor</code>.</p>
+    <p class="muted">The reply arrives in pieces. A redactor holds text back until a sentence or line ends, so an email address split across two pieces is still caught before anything reaches the screen. Press play to stream a sample reply through the app's <code>StreamRedactor</code>.</p>
     <div class="streamrow">
       <div><h3>Pieces from the model</h3><ol id="chunks" class="chunks"></ol></div>
       <div><h3>What the customer sees</h3><div id="screen" class="screen"></div><p id="held" class="muted small"></p></div>
@@ -81,15 +67,6 @@
     </div>
   </section>
 
-  <section>
-    <h2>The chat itself</h2>
-    <p class="muted small">Screenshots CI takes of the app with no API key, so nothing is sent: the chat screen, and the reply once the day's budget is spent.</p>
-    <p class="muted" style="margin:0 0 12px">Captured by CI on every push. Click any picture for full size.</p>
-    <div class="shots">
-      <figure class="wide"><a href="shots/chat.png" title="Open full size"><img src="shots/chat.png" alt="The chat screen" loading="lazy"></a><figcaption>The chat screen, with a question about to be sent</figcaption></figure>
-      <figure><a href="shots/budget.png" title="Open full size"><img src="shots/budget.png" alt="The reply once the daily budget is spent" loading="lazy"></a><figcaption>Once the day's budget is spent, no call is made to the model</figcaption></figure>
-    </div>
-  </section>
 </main>
 <footer class="wrap">A portfolio project by Md. Jamshedul Hoque, built with AI-assisted engineering. Northwind Drive is made up, and so is all the personal data in the examples.</footer>
 <script type="module" src="app.js"></script>

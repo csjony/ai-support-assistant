@@ -15,6 +15,12 @@ describe("redactPII", () => {
     expect(redactPII(input).text).toBe(input);
   });
 
+  it("keeps the company's own support address, which answers have to give out", () => {
+    expect(redactPII("Write to Support@northwind.example or jane@example.com").text).toBe(
+      "Write to Support@northwind.example or [email]",
+    );
+  });
+
   it("doesn't treat a 16-digit number that fails the card checksum as a card", () => {
     expect(redactPII("Ticket 1234567812345678").counts.card).toBeUndefined();
   });
@@ -65,7 +71,7 @@ describe("validateTurns", () => {
 describe("StreamRedactor", () => {
   it("redacts an email that arrives split across chunks", () => {
     const r = new StreamRedactor();
-    const out = ["Write to supp", "ort@northwind.exa", "mple. Thanks", "!"].map((c) => r.push(c)).join("") + r.flush();
+    const out = ["Write to jane.", "doe@mail.exa", "mple. Thanks", "!"].map((c) => r.push(c)).join("") + r.flush();
     expect(out).toBe("Write to [email]. Thanks!");
     expect(r.counts).toEqual({ email: 1 });
   });

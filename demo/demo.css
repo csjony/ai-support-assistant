@@ -1,18 +1,13 @@
-/* Shared look for the portfolio demo pages (one copy per repo, kept in sync by hand). */
+/* The guardrails page. Colours and type match the chat. */
+@import "app.css";
 :root {
-  --bg: #0b1020; --panel: #121a2f; --panel-2: #182240; --line: #263357;
-  --text: #e8ecf6; --muted: #9aa6c4; --accent: #6ea8ff; --accent-2: #8bd5ff;
-  --ok: #4fd18b; --warn: #ffc65c; --err: #ff6b7a; --radius: 12px;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: light) {
-  :root { --bg: #f6f7fb; --panel: #fff; --panel-2: #eef1f8; --line: #dde2ee; --text: #121826;
-          --muted: #5b6680; --accent: #2f6fe4; --accent-2: #1f8fd6; --ok: #188a52; --warn: #a96b00; --err: #c8323f;
-          color-scheme: light; }
+  --bg: #f3f0fa; --panel: #fff; --panel-2: #f3f0fa; --line: #e4e1ee;
+  --text: #1b1a2e; --muted: #625f78; --accent: #3d2c8d; --accent-2: #3d2c8d;
+  --ok: #1c7a4c; --warn: #8f5600; --err: #b3261e; --radius: 20px;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+body { margin: 0; font: 16px/1.55 "DM Sans Variable", system-ui, sans-serif; background: var(--bg); color: var(--text); }
 a { color: var(--accent); }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 header.top { border-bottom: 1px solid var(--line); background: var(--panel); }
@@ -29,10 +24,10 @@ header.top nav { margin-left: auto; display: flex; gap: 14px; font-size: 14px; }
 .grid { display: grid; gap: 16px; }
 .grid.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @media (max-width: 860px) { .grid.two { grid-template-columns: 1fr; } }
-label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 0 0 4px; }
+label { display: block; font-size: 13.5px; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
 input, select, textarea, button { font: inherit; color: inherit; }
 input, select, textarea { width: 100%; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
-textarea { font-family: var(--mono); font-size: 12.5px; min-height: 220px; resize: vertical; }
+textarea {  min-height: 220px; resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 button { cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); border-radius: 8px; padding: 8px 14px; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
@@ -43,7 +38,7 @@ button:disabled { opacity: .5; cursor: default; }
 .stat span { color: var(--muted); font-size: 13px; }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
 td.mono, .mono { font-family: var(--mono); font-size: 12.5px; }
 .lvl { font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
 .lvl.error, .lvl.fatal { background: color-mix(in srgb, var(--err) 18%, transparent); color: var(--err); }

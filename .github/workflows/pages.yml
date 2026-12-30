@@ -24,24 +24,22 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Bundle the guardrail code and build the page
+      - name: Build the demo from the app's own page and route
         run: |
-          npm i --no-save esbuild@0.28
           npx --yes tsx@4 demo/build.ts site
-      - name: Start the app twice (no API key; the second with a spent budget)
+      - name: Start the app with its budget already spent (no API key)
         run: |
           npm run build
-          npx next start -p 3000 > app.log 2>&1 &
           DAILY_BUDGET_USD=0 npx next start -p 3001 > spent.log 2>&1 &
-          for i in $(seq 1 60); do curl -fs localhost:3000 >/dev/null && curl -fs localhost:3001 >/dev/null && break; sleep 2; done
-      - name: Screenshots
+          for i in $(seq 1 60); do curl -fs localhost:3001 >/dev/null && break; sleep 2; done
+      - name: Check the demo and take screenshots
         run: |
           npm i --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
           mkdir -p site/shots
           (cd site && python3 -m http.server 8080 > /dev/null 2>&1 &)
           sleep 1
-          node .github/scripts/shots.mjs http://localhost:3000 http://localhost:3001 site/shots http://localhost:8080/
+          node .github/scripts/shots.mjs http://localhost:3001 site/shots http://localhost:8080/
           cat spent.log
       - name: Publish to GitHub Pages
         if: github.ref == 'refs/heads/main'

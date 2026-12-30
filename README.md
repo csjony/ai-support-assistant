@@ -4,7 +4,7 @@
 
 **A customer support chat on the Claude API with the guardrails a real product needs: PII redaction, injection checks, rate limits, a daily spending cap and structured logs.**
 
-<p><a href="https://csjony.github.io/ai-support-assistant/"><img alt="Try the guardrails" src="https://img.shields.io/badge/Try%20the%20guardrails-in%20your%20browser-1e293b?style=for-the-badge"></a></p>
+<p><a href="https://csjony.github.io/ai-support-assistant/"><img alt="Try the chat" src="https://img.shields.io/badge/Live%20demo-try%20the%20chat-3d2c8d?style=for-the-badge"></a></p>
 
 <p><a href="https://github.com/csjony/ai-support-assistant/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/csjony/ai-support-assistant/actions/workflows/ci.yml/badge.svg"></a>
 <a href="https://github.com/csjony/ai-support-assistant/actions/workflows/pages.yml"><img alt="Demo site build" src="https://github.com/csjony/ai-support-assistant/actions/workflows/pages.yml/badge.svg"></a><br>
@@ -20,7 +20,7 @@
 
 ![AI support assistant walkthrough: redaction, streaming through the output redactor, rate limits and the daily budget](docs/walkthrough.gif)
 
-It answers questions for **Northwind Drive**, a fictional cloud storage service, using only a small help center that ships with the app. The demo page bundles the app's own guardrail code for the browser, so you can try every guardrail without an API key; CI checks it in a real browser before publishing.
+It answers questions for **Northwind Drive**, a fictional cloud storage service, using only a small help center that ships with the app. The [live demo](https://csjony.github.io/ai-support-assistant/) runs the app's own page and chat route in your browser, and shows what happened behind each answer: what was removed, what the model received, what it cost and the log line. It has no live model: the answers were recorded through the same route on CI from a small open model (`demo/recorded.json`, made by `demo/record.mjs`). That model invented an Android app when asked about one, so that question is left out; the deployed app uses Claude.
 
 ## For reviewers
 
@@ -76,7 +76,7 @@ npm run dev
 Open http://localhost:3000. Settings are in `.env.example`. A deployed server needs `ANTHROPIC_API_KEY` set in its environment.
 
 ```bash
-npm test          # 20 unit tests, no API calls
+npm test          # 21 unit tests, no API calls
 npm run build
 docker build -t ai-support-assistant .
 docker run -p 3000:3000 -e ANTHROPIC_API_KEY=... ai-support-assistant
