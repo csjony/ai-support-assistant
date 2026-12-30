@@ -18,7 +18,7 @@
 
 > Portfolio project, built with AI-assisted engineering.
 
-![AI support assistant walkthrough: redaction, streaming through the output redactor, rate limits and the daily budget](docs/walkthrough.gif)
+![Support assistant walkthrough: the chat, personal data taken out before the model sees it, and an attempt to break the rules flagged](docs/walkthrough.gif)
 
 It answers questions for **Northwind Drive**, a fictional cloud storage service, using only a small help center that ships with the app. The [live demo](https://csjony.github.io/ai-support-assistant/) runs the app's own page and chat route in your browser, and shows what happened behind each answer: what was removed, what the model received, what it cost and the log line. It has no live model: the answers were recorded through the same route on CI from a small open model (`demo/recorded.json`, made by `demo/record.mjs`). That model invented an Android app when asked about one, so that question is left out; the deployed app uses Claude.
 
