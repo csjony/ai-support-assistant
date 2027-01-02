@@ -1,12 +1,12 @@
-name: Record demo answers
+name: Evals and demo answers
 
-# Runs the app against a small open model on the CI machine and prints its answers. They are
-# read by a person before they are committed as demo/recorded.json.
+# Runs the app against a small open model on the CI machine, which needs no API key, and checks its
+# answers with the evals. The demo's answers are read before they are committed as demo/recorded.json.
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [demo/questions.json, demo/record.mjs, .github/workflows/record.yml, lib/assistant.ts, lib/knowledge-base.ts]
+    paths: [evals/**, demo/record.mjs, app/api/**, .github/workflows/record.yml, lib/assistant.ts, lib/knowledge-base.ts]
 
 permissions:
   contents: read
@@ -41,9 +41,16 @@ jobs:
           npx next start -p 3000 > app.log 2>&1 &
           for i in $(seq 1 60); do curl -fs localhost:3000 >/dev/null && break; sleep 1; done
       - name: Ask the questions
+        shell: bash # pipefail, so a failed run isn't hidden by tee
         run: |
-          node demo/record.mjs http://localhost:3000 "$MODEL" | tee recorded.json
-          cat app.log
+          # The bar is set for this small model. Ask for more from the one you deploy.
+          node evals/run.mjs http://localhost:3000 0.75 answers.json | tee evals.txt
+          { echo '```'; cat evals.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          node demo/record.mjs answers.json "$MODEL" > recorded.json
+          cat recorded.json
+      - name: Show the app's log
+        if: always()
+        run: cat app.log
       - uses: actions/upload-artifact@v4
         with:
           name: recorded

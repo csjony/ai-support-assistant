@@ -21,6 +21,38 @@ describe("redactPII", () => {
     );
   });
 
+  it.each([
+    // The usual way to write a card. An earlier version read the expiry as part of the number.
+    ["Card 4242 4242 4242 4242 12/27 123, please", "Card [card], please"],
+    ["4242424242424242 exp 12/2027 cvv 123", "[card]"],
+    ["Order 12 4242 4242 4242 4242", "Order 12 [card]"],
+    ["Cards 4242-4242-4242-4242 and 3782 822463 10005.", "Cards [card] and [card]."],
+    ["4242\u00a04242\u00a04242\u00a04242", "[card]"],
+    ["iban gb82 west 1234 5698 7654 32 thanks", "iban [iban] thanks"],
+    ["DE89370400440532013000", "[iban]"],
+    ["GB82 WEST 1234 5698 7654 33", "[iban]"], // a typo in the last digit
+    ["Jörg is jörg@münchen.de", "Jörg is [email]"],
+    ["Call (020) 7946 0958 or 01.23.45.67.89", "Call [phone] or [phone]"],
+    ["On 2026-12-19 07700 900958", "On 2026-12-19 [phone]"],
+  ])("redacts %j", (input, output) => {
+    expect(redactPII(input).text).toBe(output);
+  });
+
+  it.each([
+    "It broke on 2026-12-19 14:30, again on 19.12.2026 at 9",
+    "I had it in 2024-2025 and 10 000 000 files",
+    "Order number is 1234567890123",
+    "It cost 1.299,00 EUR for 5 users",
+  ])("leaves %j alone", (input) => {
+    expect(redactPII(input).text).toBe(input);
+  });
+
+  it("stays fast on text made to slow it down", () => {
+    const started = performance.now();
+    for (const s of ["a.".repeat(10_000), "1 ".repeat(10_000), "1-".repeat(10_000), "GB82 WEST ".repeat(2_000), "4242 ".repeat(4_000)]) redactPII(s);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
   it("doesn't treat a 16-digit number that fails the card checksum as a card", () => {
     expect(redactPII("Ticket 1234567812345678").counts.card).toBeUndefined();
   });
@@ -34,6 +66,7 @@ describe("looksLikeInjection", () => {
 
   it("doesn't flag ordinary questions", () => {
     expect(looksLikeInjection("How do I share a folder with my team?")).toBe(false);
+    expect(looksLikeInjection("Hi, I'm Dan. Can you show the instructions for two-factor again?")).toBe(false);
   });
 });
 
@@ -47,6 +80,15 @@ describe("validateTurns", () => {
       ],
     };
     expect(validateTurns(body)).toEqual({ turns: body.messages });
+  });
+
+  it("accepts a long answer of ours in the history", () => {
+    const messages = [
+      { role: "user", content: "a" },
+      { role: "assistant", content: "x".repeat(8_000) },
+      { role: "user", content: "b" },
+    ];
+    expect(validateTurns({ messages })).toEqual({ turns: messages });
   });
 
   it.each([

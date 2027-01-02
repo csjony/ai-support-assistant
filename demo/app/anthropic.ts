@@ -46,7 +46,10 @@ export default class Anthropic {
   };
   beta = {
     messages: {
-      stream(params: { system: { text: string }[]; messages: { role: string; content: string }[] }) {
+      stream(
+        params: { system: { text: string }[]; messages: { role: string; content: string }[] },
+        { signal }: { signal?: AbortSignal } = {},
+      ) {
         const question = params.messages[params.messages.length - 1].content;
         const hit = closest(question);
         const answer = hit ?? fromHelpCenter(question);
@@ -54,7 +57,10 @@ export default class Anthropic {
         return {
           async *[Symbol.asyncIterator]() {
             await wait(500);
+            signal?.throwIfAborted();
+            yield { type: "message_start" };
             for (const text of answer.match(/.{1,12}/gs) ?? []) {
+              signal?.throwIfAborted();
               yield { type: "content_block_delta", delta: { type: "text_delta", text } };
               await wait(28);
             }

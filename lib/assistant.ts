@@ -1,10 +1,14 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import { costUSD } from "./budget";
+import { costUSD, FALLBACK_PRICES, PRICES, type Usage } from "./budget";
+import type { ChatEvent } from "./events";
 import type { ChatTurn } from "./guardrails";
 import { StreamRedactor } from "./guardrails";
 import { KNOWLEDGE_BASE } from "./knowledge-base";
 
 export const MODEL = "claude-opus-5-5";
+
+/** Support answers are short; a firm cap also bounds the cost of one reply. */
+export const MAX_TOKENS = 4096;
 
 export const SYSTEM_PROMPT = `You are the support assistant for Northwind Drive, a cloud storage service.
 
@@ -28,7 +32,7 @@ export const REFUSAL_REPLY =
 export interface ChatResult {
   text: string;
   stopReason: string | null;
-  usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens: number };
+  usage: Record<"input_tokens" | "output_tokens" | "cache_read_input_tokens" | "cache_creation_input_tokens", number>;
   costUSD: number;
   servedBy: string;
   outputRedactions: Record<string, number>;
@@ -38,8 +42,7 @@ export interface ChatResult {
 export function buildRequest(turns: ChatTurn[]) {
   return {
     model: MODEL,
-    // Support answers are short; a firm cap also bounds the cost of one reply.
-    max_tokens: 4096,
+    max_tokens: MAX_TOKENS,
     // Chat answers from a fixed help center don't need deep reasoning.
     output_config: { effort: "low" as const },
     // If a safety classifier declines, the API retries on another model in the same call.
@@ -51,51 +54,67 @@ export function buildRequest(turns: ChatTurn[]) {
   };
 }
 
+/** The most one reply could cost on the main model: every character read as a token, the cap written in full. */
+export function maxCostUSD(turns: ChatTurn[]): number {
+  const chars = turns.reduce((n, t) => n + t.content.length, SYSTEM_PROMPT.length);
+  return costUSD({ input_tokens: 0, cache_creation_input_tokens: chars, output_tokens: MAX_TOKENS });
+}
+
 /**
- * Streams one answer. Text reaches onText only after output redaction.
+ * Cost of a finished message. With fallbacks, a reply can take several attempts: `iterations` lists
+ * them all, while the top-level usage covers only the one that answered.
+ */
+export function messageCostUSD(usage: Usage & { iterations?: unknown[] | null }): number {
+  const attempts = (usage.iterations ?? []) as (Usage & { type: string })[];
+  if (attempts.length === 0) return costUSD(usage);
+  return attempts.reduce((sum, a) => sum + costUSD(a, a.type === "fallback_message" ? FALLBACK_PRICES : PRICES), 0);
+}
+
+/**
+ * Streams one answer. Text is emitted only after output redaction.
  * The client is passed in, so tests can use a fake one.
  */
 export async function runChat(
   client: Anthropic,
   turns: ChatTurn[],
-  onText: (chunk: string) => void,
+  emit: (event: ChatEvent) => void,
+  { signal, onStart }: { signal?: AbortSignal; onStart?: () => void } = {},
 ): Promise<ChatResult> {
-  const stream = client.beta.messages.stream(buildRequest(turns));
+  const stream = client.beta.messages.stream(buildRequest(turns), { signal });
 
   const redactor = new StreamRedactor();
   let text = "";
+  const say = (safe: string) => {
+    if (!safe) return;
+    text += safe;
+    emit({ type: "text", text: safe });
+  };
   for await (const event of stream) {
-    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-      const safe = redactor.push(event.delta.text);
-      if (safe) {
-        text += safe;
-        onText(safe);
-      }
-    }
+    if (event.type === "message_start") onStart?.();
+    if (event.type === "content_block_delta" && event.delta.type === "text_delta") say(redactor.push(event.delta.text));
   }
   const message = await stream.finalMessage();
-  const rest = redactor.flush();
 
   if (message.stop_reason === "refusal") {
-    // Whatever streamed before a refusal isn't kept; the user gets a fixed reply.
+    // Whatever streamed before a refusal is taken back; the user gets a fixed reply.
     text = REFUSAL_REPLY;
-    onText(`\n\n${REFUSAL_REPLY}`);
-  } else if (rest) {
-    text += rest;
-    onText(rest);
+    emit({ type: "replace", text });
+  } else {
+    say(redactor.flush());
   }
+  if (!text.trim()) throw new Error("The model returned no text");
+  emit({ type: "done", truncated: message.stop_reason === "max_tokens" });
 
-  const usage = {
-    input_tokens: message.usage.input_tokens,
-    output_tokens: message.usage.output_tokens,
-    cache_read_input_tokens: message.usage.cache_read_input_tokens ?? 0,
-  };
   return {
     text,
     stopReason: message.stop_reason,
-    usage,
-    // Priced at Claude Opus 5.5 rates; a fallback model's turns are an estimate.
-    costUSD: costUSD({ ...usage, cache_creation_input_tokens: message.usage.cache_creation_input_tokens }),
+    usage: {
+      input_tokens: message.usage.input_tokens,
+      output_tokens: message.usage.output_tokens,
+      cache_read_input_tokens: message.usage.cache_read_input_tokens ?? 0,
+      cache_creation_input_tokens: message.usage.cache_creation_input_tokens ?? 0,
+    },
+    costUSD: messageCostUSD(message.usage),
     servedBy: message.model,
     outputRedactions: redactor.counts,
   };

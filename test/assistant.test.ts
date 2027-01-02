@@ -1,6 +1,11 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
-import { MODEL, REFUSAL_REPLY, runChat } from "../lib/assistant";
+import { maxCostUSD, messageCostUSD, MODEL, REFUSAL_REPLY, runChat } from "../lib/assistant";
+import type { ChatEvent } from "../lib/events";
+
+/** What the page ends up showing. */
+const shown = (events: ChatEvent[]) =>
+  events.reduce((s, e) => (e.type === "text" ? s + e.text : e.type === "replace" ? e.text : s), "");
 
 /** A stand-in for the SDK client: streams the given text and returns a final message. */
 function fakeClient(chunks: string[], stopReason = "end_turn") {
@@ -39,11 +44,12 @@ function fakeClient(chunks: string[], stopReason = "end_turn") {
 describe("runChat", () => {
   it("streams the answer and reports usage and cost", async () => {
     const { client, calls } = fakeClient(["You can turn on two-factor ", "sign-in under Settings. ", "Done!"]);
-    const seen: string[] = [];
+    const seen: ChatEvent[] = [];
     const result = await runChat(client, [{ role: "user", content: "How do I add 2FA?" }], (t) => seen.push(t));
 
-    expect(seen.join("")).toBe("You can turn on two-factor sign-in under Settings. Done!");
-    expect(result.text).toBe(seen.join(""));
+    expect(shown(seen)).toBe("You can turn on two-factor sign-in under Settings. Done!");
+    expect(result.text).toBe(shown(seen));
+    expect(seen.at(-1)).toEqual({ type: "done", truncated: false });
     expect(result.stopReason).toBe("end_turn");
     expect(result.costUSD).toBeCloseTo((100 * 4 + 50 * 20 + 2000 * 0.2) / 1_000_000);
 
@@ -61,11 +67,33 @@ describe("runChat", () => {
     expect(result.outputRedactions).toEqual({ email: 1 });
   });
 
-  it("replaces a refusal with a fixed reply", async () => {
-    const { client } = fakeClient(["Partial"], "refusal");
-    const seen: string[] = [];
+  it("takes back what was streamed before a refusal", async () => {
+    const { client } = fakeClient(["First sentence. ", "Partial"], "refusal");
+    const seen: ChatEvent[] = [];
     const result = await runChat(client, [{ role: "user", content: "x" }], (t) => seen.push(t));
     expect(result.text).toBe(REFUSAL_REPLY);
-    expect(seen.join("")).toContain(REFUSAL_REPLY);
+    expect(seen[0]).toEqual({ type: "text", text: "First sentence." });
+    expect(shown(seen)).toBe(REFUSAL_REPLY);
+  });
+
+  it("says when an answer hit the length cap, and fails on an empty one", async () => {
+    const seen: ChatEvent[] = [];
+    await runChat(fakeClient(["Step 1"], "max_tokens").client, [{ role: "user", content: "x" }], (e) => seen.push(e));
+    expect(seen.at(-1)).toEqual({ type: "done", truncated: true });
+    await expect(runChat(fakeClient([]).client, [{ role: "user", content: "x" }], () => {})).rejects.toThrow("no text");
+  });
+});
+
+describe("cost", () => {
+  const u = { input_tokens: 100, output_tokens: 50, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+
+  it("adds up every attempt when a fallback model answered", () => {
+    const iterations = [{ type: "message", ...u }, { type: "fallback_message", ...u }];
+    expect(messageCostUSD({ ...u, iterations })).toBeCloseTo((100 * 4 + 50 * 20 + 100 * 5 + 50 * 25) / 1_000_000);
+    expect(messageCostUSD(u)).toBeCloseTo((100 * 4 + 50 * 20) / 1_000_000);
+  });
+
+  it("sets aside more than a full-length reply costs", () => {
+    expect(maxCostUSD([{ role: "user", content: "Hi" }])).toBeGreaterThan((4096 * 20) / 1_000_000);
   });
 });

@@ -94,8 +94,8 @@ details.req summary { cursor: pointer; color: var(--accent); font-size: 14px; ma
 .rate { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .rate p { width: 100%; margin: 6px 0 0; }
 .hit { font: 600 12px var(--mono); padding: 4px 7px; border-radius: 6px; }
-.hit.ok { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
-.hit.no { background: color-mix(in srgb, var(--err) 20%, transparent); color: var(--err); }
+.hit.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: color-mix(in srgb, var(--ok) 65%, #000); }
+.hit.no { background: color-mix(in srgb, var(--err) 12%, transparent); color: color-mix(in srgb, var(--err) 75%, #000); }
 .sliders label { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text); margin: 10px 0; }
 .sliders label b { float: right; font-weight: 600; color: var(--muted); }
 .sliders input { padding: 0; margin-top: 4px; accent-color: var(--accent); background: none; border: 0; }
