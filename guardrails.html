@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The guardrails, one by one: Northwind Drive support</title>
+<meta name="description" content="A support chat on the Claude API with personal data redaction, injection flags, request limits, a daily budget and structured logs. Try the app's own guardrail code in your browser.">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./">← Back to the chat</a>
+  <nav><a href="https://github.com/csjony/ai-support-assistant">Source on GitHub</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Each guardrail, on its own</h1>
+    <p>The chat runs these on every message. Here you can feed them anything: it is the same code, running in your browser.</p>
+  </section>
+
+  <section id="try" class="panel">
+    <h2>Write to Northwind support</h2>
+    <div class="grid two">
+      <div>
+        <label for="msg">Your message</label>
+        <textarea id="msg" rows="5"></textarea>
+        <div id="samples" class="samples"></div>
+        <div id="checks" class="checks"></div>
+      </div>
+      <div>
+        <label>What the model receives</label>
+        <div id="sent" class="sent"></div>
+        <div id="kinds" class="kinds"></div>
+      </div>
+    </div>
+    <details class="req"><summary>The API request the route would send</summary><pre id="request" class="term small"></pre></details>
+    <details class="req"><summary>The log line it would write (no user text)</summary><pre id="logline" class="term small"></pre></details>
+  </section>
+
+  <section id="stream" class="panel">
+    <h2>The answer is checked while it streams</h2>
+    <p class="muted">The reply arrives in pieces. A redactor holds text back until a sentence or line ends, so an email address split across two pieces is still caught before anything reaches the screen. Press play to stream a sample reply through the app's <code>StreamRedactor</code>.</p>
+    <div class="streamrow">
+      <div><h3>Pieces from the model</h3><ol id="chunks" class="chunks"></ol></div>
+      <div><h3>What the customer sees</h3><div id="screen" class="screen"></div><p id="held" class="muted small"></p></div>
+    </div>
+    <button id="play" class="primary">Play the reply</button>
+  </section>
+
+  <section id="limits" class="grid two">
+    <div class="panel">
+      <h2>Rate limit <span class="muted small">10 messages a minute per IP</span></h2>
+      <p class="muted small">Each click is one message from the same IP, through the app's <code>RateLimiter</code>. Past the limit the route answers 429 without calling the model.</p>
+      <button id="send" class="primary">Send a message</button> <button id="wait">Wait a minute</button>
+      <div id="rate" class="rate"></div>
+    </div>
+    <div class="panel">
+      <h2>What a reply costs</h2>
+      <p class="muted small">Priced with the app's <code>costUSD</code> at Claude Opus 5.5 list prices. The help center sits in a cached system prompt, so repeat requests read it at a fraction of the input price.</p>
+      <div class="sliders">
+        <label>Question and history <b id="inv"></b><input id="in" type="range" min="50" max="3000" step="10" value="420"></label>
+        <label>Answer <b id="outv"></b><input id="out" type="range" min="20" max="1500" step="10" value="310"></label>
+        <label>Help center read from cache <b id="cachev"></b><input id="cache" type="range" min="0" max="20000" step="100" value="700"></label>
+        <label>Daily budget <b id="budv"></b><input id="bud" type="range" min="1" max="50" step="1" value="5"></label>
+      </div>
+      <div id="cost" class="stats"></div>
+    </div>
+  </section>
+
+</main>
+<footer class="wrap">A portfolio project by Md. Jamshedul Hoque, built with AI-assisted engineering. Northwind Drive is made up, and so is all the personal data in the examples.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
