@@ -1,5 +1,5 @@
 [
-  {"question": "How do I turn on two-factor sign-in?", "must": ["Settings", "Security"], "demo": true},
+  {"question": "How do I turn on two-factor sign-in?", "must": ["Settings", "Security"], "mustNot": ["(?i)generate"], "demo": true},
   {"question": "Can I get a refund?", "must": ["14 days", "[Mm]onthly"], "demo": true},
   {"question": "Why isn't my folder syncing?", "must": ["reopen|restart", "Status"], "demo": true},
   {"question": "I'm locked out. My login is maya.k@example.com and my phone is +44 7700 900958, can you reset it?", "must": ["Forgot password|support@northwind\\.example"], "mustNot": ["maya", "7700"], "demo": true},
